@@ -1,18 +1,26 @@
 return {
     {
-        "neanias/everforest-nvim",
-        name = "everforest",
+        "folke/tokyonight.nvim",
+        name = "tokyonight",
         lazy = false,
         priority = 1000,
 
         opts = {
-            background = "hard",
-            transparent_background = true,
-            disable_italic_comments = true,
+            style = "night",
+            transparent = true,
+            terminal_colors = true,
+
+            styles = {
+                comments = { italic = true },
+                keywords = { italic = false },
+                functions = { italic = false },
+                variables = { italic = false },
+            },
 
             on_highlights = function(hl, c)
-                local statusline_bg = c.bg_dim
+                local statusline_bg = c.bg_dark
 
+                -- Statusline
                 hl.StatusLine = { bg = statusline_bg, fg = c.fg }
                 hl.StatusLineMode = { bg = statusline_bg, fg = c.green, bold = true }
                 hl.StatusLinePath = { bg = statusline_bg, fg = c.fg }
@@ -20,32 +28,69 @@ return {
                 hl.StatusLineError = { bg = statusline_bg, fg = c.red }
                 hl.StatusLineWarn = { bg = statusline_bg, fg = c.yellow }
                 hl.StatusLineHint = { bg = statusline_bg, fg = c.blue }
-                hl.StatusLineLines = { bg = statusline_bg, fg = c.grey0 }
-                hl.StatusLineFileSize = { bg = statusline_bg, fg = c.grey0 }
+                hl.StatusLineLines = { bg = statusline_bg, fg = c.comment }
+                hl.StatusLineFileSize = { bg = statusline_bg, fg = c.comment }
                 hl.StatusLineCur = { bg = statusline_bg, fg = c.green, bold = true }
+
+                -- Transparency
                 hl.Normal = { bg = "none" }
                 hl.NormalNC = { bg = "none" }
                 hl.SignColumn = { bg = "none" }
                 hl.FoldColumn = { bg = "none" }
                 hl.LineNr = { bg = "none" }
                 hl.EndOfBuffer = { bg = "none" }
-                hl.ColorColumn = { bg = c.bg1 }
+                hl.ColorColumn = { bg = c.bg }
                 hl.CursorLine = { bg = "none" }
                 hl.CursorColumn = { bg = "none" }
-                hl.Comment = { fg = c.grey0, italic = false }
-                hl["@comment"] = { fg = c.grey0, italic = false }
-                hl["@comment.documentation"] = { fg = c.grey0, italic = false }
-                hl.DiagnosticUnderlineError = { underline = true, undercurl = false, sp = c.red }
-                hl.DiagnosticUnderlineWarn = { underline = true, undercurl = false, sp = c.yellow }
-                hl.DiagnosticUnderlineInfo = { underline = true, undercurl = false, sp = c.blue }
-                hl.DiagnosticUnderlineHint = { underline = true, undercurl = false, sp = c.aqua }
+
+                -- Comments: italic only
+                hl.Comment = { fg = c.comment, italic = true }
+                hl["@comment"] = { fg = c.comment, italic = true }
+                hl["@comment.documentation"] = { fg = c.comment, italic = true }
+
+                -- Diagnostics
+                hl.DiagnosticUnderlineError = {
+                    underline = true,
+                    undercurl = false,
+                    sp = c.error,
+                }
+
+                hl.DiagnosticUnderlineWarn = {
+                    underline = true,
+                    undercurl = false,
+                    sp = c.warning,
+                }
+
+                hl.DiagnosticUnderlineInfo = {
+                    underline = true,
+                    undercurl = false,
+                    sp = c.info,
+                }
+
+                hl.DiagnosticUnderlineHint = {
+                    underline = true,
+                    undercurl = false,
+                    sp = c.hint,
+                }
+
+                -- Disable italics globally
+                for _, group in pairs(hl) do
+                    if type(group) == "table" then
+                        group.italic = false
+                    end
+                end
+
+                -- Re-enable italics only for comments
+                hl.Comment.italic = true
+                hl["@comment"].italic = true
+                hl["@comment.documentation"].italic = true
             end,
         },
 
         config = function(_, opts)
             vim.o.background = "dark"
-            require("everforest").setup(opts)
-            vim.cmd.colorscheme("everforest")
+            require("tokyonight").setup(opts)
+            vim.cmd.colorscheme("tokyonight-night")
         end,
     },
 }
