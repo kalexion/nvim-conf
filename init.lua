@@ -38,7 +38,7 @@ vim.opt.number = true
 vim.opt.relativenumber = true
 vim.opt.scrolloff = 10
 vim.opt.showmode = false
-vim.opt.colorcolumn = "100"
+vim.opt.colorcolumn = "101"
 vim.opt.mouse = ""
 
 -- Indentation / Tabs
