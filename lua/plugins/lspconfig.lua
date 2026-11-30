@@ -44,6 +44,7 @@ return {
                 "ts_ls",
                 "jdtls",
                 "lemminx",
+                "intelephense",
             }
 
             local formatters_and_linters = {
@@ -235,7 +236,13 @@ return {
                     builtins.formatting.shfmt,
                     builtins.diagnostics.golangci_lint,
 
+                    -- Prettier, including PHP through @prettier/plugin-php.
                     builtins.formatting.prettier.with({
+                        command = "prettier",
+                        extra_args = {
+                            "--plugin",
+                            "@prettier/plugin-php",
+                        },
                         filetypes = {
                             "javascript",
                             "javascriptreact",
@@ -253,6 +260,7 @@ return {
                             "graphql",
                             "handlebars",
                             "xml",
+                            "php",
                         },
                     }),
 
@@ -310,25 +318,10 @@ return {
             vim.keymap.set("n", "<leader>a", function()
                 vim.diagnostic.setloclist()
                 vim.cmd("lopen")
-            end, {
-                noremap = true,
-                silent = true,
-            })
-
-            vim.keymap.set("n", "[d", vim.diagnostic.goto_prev, {
-                noremap = false,
-                silent = false,
-            })
-
-            vim.keymap.set("n", "]d", vim.diagnostic.goto_next, {
-                noremap = false,
-                silent = false,
-            })
-
-            vim.keymap.set("n", "<leader>e", vim.diagnostic.open_float, {
-                noremap = true,
-                silent = true,
-            })
+            end, { noremap = true, silent = true })
+            vim.keymap.set("n", "[d", vim.diagnostic.goto_prev, { noremap = false, silent = false })
+            vim.keymap.set("n", "]d", vim.diagnostic.goto_next, { noremap = false, silent = false })
+            vim.keymap.set("n", "<leader>e", vim.diagnostic.open_float, { noremap = true, silent = true })
         end,
     },
 }

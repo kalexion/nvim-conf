@@ -39,7 +39,7 @@ return {
                 hl.FoldColumn = { bg = "none" }
                 hl.LineNr = { bg = "none" }
                 hl.EndOfBuffer = { bg = "none" }
-                hl.ColorColumn = { bg = c.bg }
+                hl.ColorColumn = { bg = statusline_bg }
                 hl.CursorLine = { bg = "none" }
                 hl.CursorColumn = { bg = "none" }
 
@@ -49,29 +49,10 @@ return {
                 hl["@comment.documentation"] = { fg = c.comment, italic = true }
 
                 -- Diagnostics
-                hl.DiagnosticUnderlineError = {
-                    underline = true,
-                    undercurl = false,
-                    sp = c.error,
-                }
-
-                hl.DiagnosticUnderlineWarn = {
-                    underline = true,
-                    undercurl = false,
-                    sp = c.warning,
-                }
-
-                hl.DiagnosticUnderlineInfo = {
-                    underline = true,
-                    undercurl = false,
-                    sp = c.info,
-                }
-
-                hl.DiagnosticUnderlineHint = {
-                    underline = true,
-                    undercurl = false,
-                    sp = c.hint,
-                }
+                hl.DiagnosticUnderlineError = { underline = true, undercurl = false, sp = c.error }
+                hl.DiagnosticUnderlineWarn = { underline = true, undercurl = false, sp = c.warning }
+                hl.DiagnosticUnderlineInfo = { underline = true, undercurl = false, sp = c.info }
+                hl.DiagnosticUnderlineHint = { underline = true, undercurl = false, sp = c.hint }
 
                 -- Disable italics globally
                 for _, group in pairs(hl) do
