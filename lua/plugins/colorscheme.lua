@@ -11,7 +11,7 @@ return {
             terminal_colors = true,
 
             styles = {
-                comments = { italic = true },
+                comments = { italic = false },
                 keywords = { italic = false },
                 functions = { italic = false },
                 variables = { italic = false },
@@ -44,9 +44,9 @@ return {
                 hl.CursorColumn = { bg = "none" }
 
                 -- Comments: italic only
-                hl.Comment = { fg = c.comment, italic = true }
-                hl["@comment"] = { fg = c.comment, italic = true }
-                hl["@comment.documentation"] = { fg = c.comment, italic = true }
+                hl.Comment = { fg = c.comment, italic = false }
+                hl["@comment"] = { fg = c.comment, italic = false }
+                hl["@comment.documentation"] = { fg = c.comment, italic = false }
 
                 -- Diagnostics
                 hl.DiagnosticUnderlineError = { underline = true, undercurl = false, sp = c.error }
@@ -62,9 +62,9 @@ return {
                 end
 
                 -- Re-enable italics only for comments
-                hl.Comment.italic = true
-                hl["@comment"].italic = true
-                hl["@comment.documentation"].italic = true
+                hl.Comment.italic = false
+                hl["@comment"].italic = false
+                hl["@comment.documentation"].italic = false
             end,
         },
 
