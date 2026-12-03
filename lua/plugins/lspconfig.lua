@@ -323,6 +323,9 @@ return {
                     border = "rounded",
                     source = "if_many",
                 },
+                jump = {
+                    float = true,
+                },
             })
 
             vim.keymap.set("n", "<leader>rn", vim.lsp.buf.rename)
@@ -357,10 +360,10 @@ return {
                 vim.cmd("lopen")
             end, { noremap = true, silent = true })
             vim.keymap.set("n", "[d", function()
-                vim.diagnostic.jump({ count = -1 })
+                vim.diagnostic.jump({ count = -1, float = true })
             end, { desc = "Previous diagnostic" })
             vim.keymap.set("n", "]d", function()
-                vim.diagnostic.jump({ count = 1 })
+                vim.diagnostic.jump({ count = 1, float = true })
             end, { desc = "Next diagnostic" })
             vim.keymap.set("n", "<leader>e", vim.diagnostic.open_float, { noremap = true, silent = true })
         end,
