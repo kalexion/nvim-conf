@@ -69,9 +69,10 @@ return {
             dap.configurations.c = codelldb_config
             dap.configurations.cpp = codelldb_config
             dap.configurations.rust = codelldb_config
+            local python_bin = vim.fn.executable("python") == 1 and "python" or "python3"
             dap.adapters.python = {
                 type = "executable",
-                command = "python",
+                command = python_bin,
                 args = { "-m", "debugpy.adapter" },
             }
             dap.configurations.python = {
@@ -80,7 +81,13 @@ return {
                     request = "launch",
                     name = "Launch file",
                     program = "${file}",
-                    pythonPath = "python",
+                    pythonPath = function()
+                        local venv = os.getenv("VIRTUAL_ENV")
+                        if venv and vim.fn.executable(venv .. "/bin/python") == 1 then
+                            return venv .. "/bin/python"
+                        end
+                        return python_bin
+                    end,
                 },
             }
             dap.adapters.go = {

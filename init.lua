@@ -18,7 +18,7 @@ vim.keymap.set("n", "<CA-k>", ":m .-2<CR>==")
 vim.keymap.set("v", "<CA-j>", ":m '>+1<CR>gv=gv")
 vim.keymap.set("v", "<CA-k>", ":m '<-2<CR>gv=gv")
 vim.keymap.set("n", "gd", vim.lsp.buf.definition, { desc = "Go to definition" })
-vim.keymap.set("n", "<leader>fa", vim.lsp.buf.code_action, opts)
+vim.keymap.set("n", "<leader>fa", vim.lsp.buf.code_action, { desc = "LSP code action" })
 vim.keymap.set("n", "<leader>n", function()
     if vim.o.wrap then
         vim.o.wrap = false
@@ -106,9 +106,9 @@ local function git_branch()
     branch_cache[buf] = branch ~= "" and branch or "~"
     return branch_cache[buf]
 end
-vim.api.nvim_create_autocmd({ "BufWritePost", "BufEnter" }, {
-    callback = function()
-        branch_cache[vim.api.nvim_get_current_buf()] = nil
+vim.api.nvim_create_autocmd({ "BufWritePost", "BufEnter", "BufDelete", "BufWipeout" }, {
+    callback = function(args)
+        branch_cache[args.buf] = nil
     end,
 })
 
@@ -156,28 +156,35 @@ vim.o.statusline = table.concat({
 require("config.lazy")
 
 -- Autocommands
+local function apply_custom_highlights()
+    for _, group in ipairs({
+        "CmpBorder",
+        "CmpDocBorder",
+        "CmpDoc",
+        "Pmenu",
+        "PmenuSel",
+        "PmenuBorder",
+    }) do
+        vim.api.nvim_set_hl(0, group, { bg = "none" })
+    end
+    vim.api.nvim_set_hl(0, "PmenuSel", { bg = "none", blend = 0 })
+    vim.api.nvim_set_hl(0, "MatchParen", {
+        underline = true,
+        bold = false,
+        bg = "NONE",
+        fg = "NONE",
+    })
+    vim.api.nvim_set_hl(0, "YankHighlight", {
+        fg = "#1a1b26",
+        bg = "#7aa2f7",
+    })
+end
+
 vim.api.nvim_create_autocmd("ColorScheme", {
-    callback = function()
-        for _, group in ipairs({
-            "CmpBorder",
-            "CmpDocBorder",
-            "CmpDoc",
-            "Pmenu",
-            "PmenuSel",
-            "PmenuBorder",
-        }) do
-            vim.api.nvim_set_hl(0, group, { bg = "none" })
-        end
-        vim.api.nvim_set_hl(0, "PmenuSel", { bg = "none", blend = 0 })
-    end,
+    callback = apply_custom_highlights,
 })
 
-vim.api.nvim_set_hl(0, "MatchParen", {
-    underline = true,
-    bold = false,
-    bg = "NONE",
-    fg = "NONE",
-})
+apply_custom_highlights()
 
 vim.api.nvim_create_autocmd("BufReadPost", {
     callback = function()
@@ -198,30 +205,17 @@ vim.api.nvim_create_autocmd("FileType", {
 
 -- Formatting helpers
 function _G.format_buffer()
-    if vim.lsp.buf.server_ready() then
+    local clients = vim.lsp.get_clients({ bufnr = 0, method = "textDocument/formatting" })
+    if #clients > 0 then
         vim.lsp.buf.format({
             async = true,
         })
     end
 end
 
--- Define a custom highlight group for yank
-vim.api.nvim_set_hl(0, "YankHighlight", {
-    fg = nil,
-    bg = "#252525",
-    bold = true,
-    underline = false,
-})
-
--- Highlight yanked text using the custom group
-vim.api.nvim_set_hl(0, "YankHighlight", {
-    fg = "#1a1b26",
-    bg = "#7aa2f7",
-})
-
 vim.api.nvim_create_autocmd("TextYankPost", {
     callback = function()
-        vim.highlight.on_yank({
+        (vim.hl or vim.highlight).on_yank({
             higroup = "YankHighlight",
             timeout = 200,
         })
@@ -236,6 +230,8 @@ if file then
 
     if colorscheme then
         colorscheme = colorscheme:gsub("^%s+", ""):gsub("%s+$", "")
-        vim.cmd.colorscheme(colorscheme)
+        if colorscheme ~= "" then
+            pcall(vim.cmd.colorscheme, colorscheme)
+        end
     end
 end

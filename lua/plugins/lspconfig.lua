@@ -20,8 +20,6 @@ return {
             local mason = require("mason")
             local mason_lspconfig = require("mason-lspconfig")
             local mason_null_ls = require("mason-null-ls")
-            local lspconfig = require("lspconfig")
-            local lspconfig_configs = require("lspconfig.configs")
             local cmp_nvim_lsp = require("cmp_nvim_lsp")
             local null_ls = require("null-ls")
             local builtins = null_ls.builtins
@@ -59,142 +57,137 @@ return {
                 "google_java_format",
             }
 
-            mason.setup()
+            mason.setup({
+                ui = { border = "rounded" },
+            })
 
             local capabilities = cmp_nvim_lsp.default_capabilities()
+            vim.lsp.config("*", {
+                capabilities = capabilities,
+            })
 
-            local on_attach = function(_, bufnr)
-                local opts = {
-                    noremap = true,
-                    silent = true,
-                    buffer = bufnr,
-                }
+            vim.api.nvim_create_autocmd("LspAttach", {
+                group = vim.api.nvim_create_augroup("UserLspAttach", { clear = true }),
+                callback = function(args)
+                    local opts = {
+                        noremap = true,
+                        silent = true,
+                        buffer = args.buf,
+                    }
 
-                vim.keymap.set("n", "gd", vim.lsp.buf.definition, opts)
-                vim.keymap.set("i", "<C-k>", vim.lsp.buf.signature_help, opts)
-            end
+                    vim.keymap.set("n", "gd", vim.lsp.buf.definition, opts)
+                    vim.keymap.set("i", "<C-k>", vim.lsp.buf.signature_help, opts)
+                end,
+            })
 
             -- Register the Goose compiler as a custom LSP server.
             -- Goose must be installed and available on PATH.
-            if not lspconfig_configs.goose then
-                lspconfig_configs.goose = {
-                    default_config = {
-                        cmd = { "goose", "lsp" },
-                        filetypes = { "goose" },
-                        root_dir = function(fname)
-                            return lspconfig.util.root_pattern(".git")(fname) or vim.fs.dirname(fname)
-                        end,
-                        single_file_support = true,
-                    },
-                }
-            end
+            vim.lsp.config("goose", {
+                cmd = { "goose", "lsp" },
+                filetypes = { "goose" },
+                root_dir = function(bufnr, on_dir)
+                    local fname = vim.api.nvim_buf_get_name(bufnr)
+                    on_dir(vim.fs.root(fname, { ".git" }) or vim.fs.dirname(fname))
+                end,
+            })
+            vim.lsp.enable("goose")
 
-            lspconfig.goose.setup({
-                on_attach = on_attach,
-                capabilities = capabilities,
+            local home = vim.fn.expand("~")
+            vim.lsp.config("clangd", {
+                cmd = {
+                    "clangd",
+                    "--background-index",
+                    "--clang-tidy",
+                    "--header-insertion=never",
+                    "--completion-style=detailed",
+                    "--header-insertion-decorators",
+                    "--all-scopes-completion",
+                    "--query-driver=" .. home .. "/.arduino15/packages/arduino/tools/avr-gcc/*/bin/avr-g++",
+                },
+                root_markers = { "compile_commands.json", ".clangd", ".git" },
+            })
+
+            vim.lsp.config("gopls", {
+                settings = {
+                    gopls = {
+                        analyses = {
+                            unusedparams = true,
+                            shadow = true,
+                            nilness = true,
+                            unusedwrite = true,
+                        },
+                        staticcheck = true,
+                        hints = {
+                            assignVariableTypes = true,
+                            compositeLiteralFields = true,
+                            parameterNames = true,
+                        },
+                    },
+                },
+            })
+
+            vim.lsp.config("ols", {
+                settings = {
+                    enable_format = true,
+                },
+            })
+
+            vim.lsp.config("lua_ls", {
+                settings = {
+                    Lua = {
+                        runtime = {
+                            version = "LuaJIT",
+                        },
+                        diagnostics = {
+                            globals = { "vim" },
+                        },
+                        workspace = {
+                            library = vim.api.nvim_get_runtime_file("", true),
+                            checkThirdParty = false,
+                        },
+                        telemetry = {
+                            enable = false,
+                        },
+                    },
+                },
+            })
+
+            vim.lsp.config("jdtls", {
+                settings = {
+                    java = {
+                        signatureHelp = {
+                            enabled = true,
+                        },
+                        contentProvider = {
+                            preferred = "fernflower",
+                        },
+                        completion = {
+                            favoriteStaticMembers = {},
+                            importOrder = {
+                                "java",
+                                "javax",
+                                "org",
+                                "com",
+                            },
+                        },
+                        sources = {
+                            organizeImports = {
+                                starThreshold = 9999,
+                                staticStarThreshold = 9999,
+                            },
+                        },
+                        format = {
+                            enabled = true,
+                        },
+                        saveActions = {
+                            organizeImports = false,
+                        },
+                    },
+                },
             })
 
             mason_lspconfig.setup({
                 ensure_installed = servers,
-                handlers = {
-                    function(server_name)
-                        local opts = {
-                            on_attach = on_attach,
-                            capabilities = capabilities,
-                        }
-
-                        if server_name == "clangd" then
-                            local home = vim.fn.expand("~")
-
-                            opts.cmd = {
-                                "clangd",
-                                "--background-index",
-                                "--clang-tidy",
-                                "--header-insertion=never",
-                                "--completion-style=detailed",
-                                "--header-insertion-decorators",
-                                "--all-scopes-completion",
-                                "--query-driver=" .. home .. "/.arduino15/packages/arduino/tools/avr-gcc/*/bin/avr-g++",
-                            }
-
-                            -- Prefer a project compilation database when available.
-                            opts.root_dir = lspconfig.util.root_pattern("compile_commands.json", ".clangd", ".git")
-                        elseif server_name == "gopls" then
-                            opts.settings = {
-                                gopls = {
-                                    analyses = {
-                                        unusedparams = true,
-                                        shadow = true,
-                                        nilness = true,
-                                        unusedwrite = true,
-                                    },
-                                    staticcheck = true,
-                                    hints = {
-                                        assignVariableTypes = true,
-                                        compositeLiteralFields = true,
-                                        parameterNames = true,
-                                    },
-                                },
-                            }
-                        elseif server_name == "ols" then
-                            opts.settings = {
-                                enable_format = true,
-                            }
-                        elseif server_name == "lua_ls" then
-                            opts.settings = {
-                                Lua = {
-                                    runtime = {
-                                        version = "LuaJIT",
-                                    },
-                                    diagnostics = {
-                                        globals = { "vim" },
-                                    },
-                                    workspace = {
-                                        library = vim.api.nvim_get_runtime_file("", true),
-                                        checkThirdParty = false,
-                                    },
-                                    telemetry = {
-                                        enable = false,
-                                    },
-                                },
-                            }
-                        elseif server_name == "jdtls" then
-                            opts.settings = {
-                                java = {
-                                    signatureHelp = {
-                                        enabled = true,
-                                    },
-                                    contentProvider = {
-                                        preferred = "fernflower",
-                                    },
-                                    completion = {
-                                        favoriteStaticMembers = {},
-                                        importOrder = {
-                                            "java",
-                                            "javax",
-                                            "org",
-                                            "com",
-                                        },
-                                    },
-                                    sources = {
-                                        organizeImports = {
-                                            starThreshold = 9999,
-                                            staticStarThreshold = 9999,
-                                        },
-                                    },
-                                    format = {
-                                        enabled = true,
-                                    },
-                                    saveActions = {
-                                        organizeImports = false,
-                                    },
-                                },
-                            }
-                        end
-
-                        lspconfig[server_name].setup(opts)
-                    end,
-                },
             })
 
             vim.lsp.enable("tinymist")
@@ -227,6 +220,42 @@ return {
                 automatic_installation = true,
             })
 
+            local cached_global_php_plugin
+            local function resolve_prettier_php_plugin(bufname)
+                local local_mod = vim.fs.find("node_modules/@prettier/plugin-php", {
+                    path = vim.fs.dirname(bufname),
+                    upward = true,
+                })[1]
+                if local_mod then
+                    local entry = local_mod .. "/src/index.mjs"
+                    return (vim.uv or vim.loop).fs_stat(entry) and entry or local_mod
+                end
+
+                if cached_global_php_plugin == nil then
+                    local ok, res = pcall(function()
+                        return vim.system({ "npm", "root", "-g" }, { text = true }):wait()
+                    end)
+                    if ok and res.code == 0 and res.stdout then
+                        local candidate = vim.trim(res.stdout) .. "/@prettier/plugin-php/src/index.mjs"
+                        if (vim.uv or vim.loop).fs_stat(candidate) then
+                            cached_global_php_plugin = candidate
+                        end
+                    end
+                    if cached_global_php_plugin == nil then
+                        local fnm_matches = vim.fn.glob(
+                            vim.fn.expand(
+                                "~/.local/share/fnm/node-versions/*/installation/lib/node_modules/@prettier/plugin-php/src/index.mjs"
+                            ),
+                            false,
+                            true
+                        )
+                        cached_global_php_plugin = (#fnm_matches > 0 and fnm_matches[#fnm_matches]) or false
+                    end
+                end
+
+                return cached_global_php_plugin or nil
+            end
+
             null_ls.setup({
                 sources = {
                     builtins.formatting.black,
@@ -239,10 +268,15 @@ return {
                     -- Prettier, including PHP through @prettier/plugin-php.
                     builtins.formatting.prettier.with({
                         command = "prettier",
-                        extra_args = {
-                            "--plugin",
-                            "@prettier/plugin-php",
-                        },
+                        extra_args = function(params)
+                            if params.ft == "php" then
+                                local plugin = resolve_prettier_php_plugin(params.bufname)
+                                if plugin then
+                                    return { "--plugin", plugin }
+                                end
+                            end
+                            return {}
+                        end,
                         filetypes = {
                             "javascript",
                             "javascriptreact",
@@ -319,8 +353,12 @@ return {
                 vim.diagnostic.setloclist()
                 vim.cmd("lopen")
             end, { noremap = true, silent = true })
-            vim.keymap.set("n", "[d", vim.diagnostic.goto_prev, { noremap = false, silent = false })
-            vim.keymap.set("n", "]d", vim.diagnostic.goto_next, { noremap = false, silent = false })
+            vim.keymap.set("n", "[d", function()
+                vim.diagnostic.jump({ count = -1 })
+            end, { desc = "Previous diagnostic" })
+            vim.keymap.set("n", "]d", function()
+                vim.diagnostic.jump({ count = 1 })
+            end, { desc = "Next diagnostic" })
             vim.keymap.set("n", "<leader>e", vim.diagnostic.open_float, { noremap = true, silent = true })
         end,
     },

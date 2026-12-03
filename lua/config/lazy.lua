@@ -1,6 +1,6 @@
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
 
-if vim.loop.fs_stat(lazypath) == nil then
+if (vim.uv or vim.loop).fs_stat(lazypath) == nil then
     local repo = "https://github.com/folke/lazy.nvim.git"
 
     local out = vim.fn.system({
@@ -13,7 +13,7 @@ if vim.loop.fs_stat(lazypath) == nil then
     })
 
     if vim.v.shell_error ~= 0 then
-        vim.api.nvim_err_writeln("Could not install lazy.nvim: " .. tostring(out))
+        vim.api.nvim_echo({ { "Could not install lazy.nvim: " .. tostring(out), "ErrorMsg" } }, true, {})
     end
 end
 
@@ -23,7 +23,6 @@ vim.g.maplocalleader = "\\"
 
 require("lazy").setup({
     spec = { { import = "plugins" } },
-    check = { notif = false },
     checker = { enabled = true, notify = false },
     change_detection = { notify = true },
     ui = {
@@ -39,10 +38,8 @@ vim.api.nvim_create_autocmd("User", {
 
     callback = function()
         -- Palette
-        local bg = "#000000"
         local fg = "#d0d0d0"
         local muted = "#5a5a5a"
-        local surface = "#2a2a2a"
 
         -- Floating Windows
         pcall(vim.api.nvim_set_hl, 0, "NormalFloat", { bg = "NONE", fg = fg })
@@ -58,11 +55,8 @@ vim.api.nvim_create_autocmd("User", {
         pcall(vim.api.nvim_set_hl, 0, "StatusLine", { bg = "NONE", fg = fg })
         pcall(vim.api.nvim_set_hl, 0, "StatusLineNC", { bg = "NONE", fg = muted })
 
-        -- Mason
+        -- Mason highlights
         pcall(function()
-            local mason = require("mason")
-            mason.setup({ ui = { border = "rounded" } })
-
             -- Main Mason window
             vim.api.nvim_set_hl(0, "MasonNormal", { bg = "NONE", fg = fg })
 
