@@ -90,7 +90,9 @@ return {
                     on_dir(vim.fs.root(fname, { ".git" }) or vim.fs.dirname(fname))
                 end,
             })
-            vim.lsp.enable("goose")
+            if vim.fn.executable("goose") == 1 then
+                vim.lsp.enable("goose")
+            end
 
             local home = vim.fn.expand("~")
             vim.lsp.config("clangd", {
@@ -188,6 +190,7 @@ return {
 
             mason_lspconfig.setup({
                 ensure_installed = servers,
+                automatic_enable = servers,
             })
 
             vim.lsp.enable("tinymist")

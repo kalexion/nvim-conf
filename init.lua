@@ -101,8 +101,8 @@ local function git_branch()
     if dir == "" or vim.fn.isdirectory(dir) == 0 then
         return "~"
     end
-    local cmd = "git -C " .. vim.fn.fnameescape(dir) .. " rev-parse --abbrev-ref HEAD 2>/dev/null"
-    local branch = vim.fn.trim(vim.fn.system(cmd))
+    local res = vim.system({ "git", "-C", dir, "rev-parse", "--abbrev-ref", "HEAD" }, { text = true }):wait()
+    local branch = res.code == 0 and res.stdout and vim.trim(res.stdout) or ""
     branch_cache[buf] = branch ~= "" and branch or "~"
     return branch_cache[buf]
 end
